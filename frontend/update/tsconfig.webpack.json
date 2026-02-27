@@ -1,0 +1,19 @@
+{
+    "compilerOptions": {
+        "moduleResolution": "Node",
+        "module": "ESNext",
+        "allowSyntheticDefaultImports": true,
+        "target": "ES2021",
+        "lib": ["ES2021", "DOM"],
+        "esModuleInterop": true,
+        "rootDir": "./src",
+        "strict": true,
+        "noImplicitAny": true,
+        "sourceMap": true,
+        "experimentalDecorators": true,
+        "emitDecoratorMetadata": true,
+        "skipLibCheck": true
+    },
+    "include": ["src"],
+    "exclude": ["node_modules", "lib"]
+}
