@@ -9,7 +9,7 @@ COPY common/node/tsconfig-cjs.json ./tsconfig-cjs.json
 
 # Copy frontend source
 COPY frontend/update/package.json frontend/update/package-lock.json ./
-RUN npm ci
+RUN npm install
 COPY frontend/update/src ./src
 COPY frontend/update/index.html ./index.html
 COPY frontend/update/webpack.config.js ./webpack.config.js

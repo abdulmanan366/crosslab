@@ -1,32 +1,42 @@
 import { APIClient } from "@cross-lab-project/api-client"
 
 let apiClient: APIClient
+let apiServer: string
+
+async function callUpdateService(method: string, path: string, body?: object): Promise<Response> {
+    return fetch(`${apiServer}${path}`, {
+        method,
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${apiClient.accessToken}`,
+        },
+        body: body ? JSON.stringify(body) : undefined,
+    });
+}
 
 export async function login() {
-    const apiServer = (document.getElementById("server") as HTMLInputElement).value;
+    apiServer = (document.getElementById("server") as HTMLInputElement).value;
     const username = (document.getElementById("uname") as HTMLInputElement).value;
     const password = (document.getElementById("pwd") as HTMLInputElement).value;
     apiClient = new APIClient(apiServer)
-    await apiClient.postLogin({ username: username, password: password, method: "tui"});
+    await apiClient.login(username, password, { method: "tui" });
+    await loadEntries();
+    document.getElementById("login-form")!.setAttribute("hidden", "true")
+    document.getElementById("update-table")!.removeAttribute("hidden")
+}
+
+async function loadEntries() {
     const tb = document.getElementsByTagName("tbody")[0];
-    tb.innerHTML="";
-    const response = await apiClient.getUpdates();
-    const entries = response.body;
+    tb.innerHTML = "";
+    const response = await callUpdateService("GET", "/updates");
+    const entries = await response.json();
     for (const entry of entries) {
-        createRow(entry.device_id, entry.newest_version, entry.newest_version_link);
+        createRow(entry.device_id, entry.latest_version, entry.latest_version_link);
     }
-    document.getElementById("login-form").setAttribute("hidden", "true")
-    document.getElementById("update-table").removeAttribute("hidden")
 }
 
 export async function load() {
-    const tb = document.getElementsByTagName("tbody")[0];
-    tb.innerHTML="";
-    const response = await apiClient.getUpdates();
-    const entries = response.body;
-    for (const entry of entries) {
-        createRow(entry.device_id, entry.newest_version, entry.newest_version_link);
-    }
+    await loadEntries();
 }
 
 function createRow(id: string, version: string, link: string) {
@@ -39,23 +49,18 @@ function createRow(id: string, version: string, link: string) {
     inputs[2].value = link;
     const [changeButton, deleteButton] = Array.from(row.querySelectorAll('button'));
     changeButton.onclick = async () => {
-        const newId = inputs[0].value;
         const newVersion = inputs[1].value;
         const newLink = inputs[2].value;
-        await apiClient.patchUpdatesByDeviceId({ 
-            device_id: id 
-        }, { 
-            device_id: newId, 
-            newest_version: newVersion,  
-            newest_version_link: newLink
+        await callUpdateService("PATCH", `/updates/${id}`, {
+            device_id: id,
+            latest_version: newVersion,
+            latest_version_link: newLink,
         });
-        load();
+        await loadEntries();
     }
     deleteButton.onclick = async () => {
-        await apiClient.deleteUpdatesByDeviceId({ 
-            device_id: id 
-        })
-        load();
+        await callUpdateService("DELETE", `/updates/${id}`);
+        await loadEntries();
     }
     tb.appendChild(row);
 }
@@ -64,12 +69,13 @@ export async function addEntry() {
     const newId = document.querySelector<HTMLInputElement>('#new-id')!.value;
     const newVersion = document.querySelector<HTMLInputElement>('#new-version')!.value;
     const newLink = document.querySelector<HTMLInputElement>('#new-link')!.value;
-    const response = await apiClient.postUpdates({ 
-        device_id: newId, 
-        newest_version: newVersion, 
-        newest_version_link: newLink 
+    const response = await callUpdateService("POST", "/updates", {
+        device_id: newId,
+        latest_version: newVersion,
+        latest_version_link: newLink,
     });
-    createRow(response.body.device_id, response.body.newest_version, response.body.newest_version_link);
+    const entry = await response.json();
+    createRow(entry.device_id, entry.latest_version, entry.latest_version_link);
     document.querySelector<HTMLInputElement>('#new-id')!.value = "";
     document.querySelector<HTMLInputElement>('#new-version')!.value = "";
     document.querySelector<HTMLInputElement>('#new-link')!.value = "";
