@@ -2,45 +2,252 @@
 <html lang="en">
     <head>
         <meta charset="utf-8">
-        <!-- <script type="module" src="client/index.js"></script> -->
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>CrossLab – Device Update Manager</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@300;400;600;700&display=swap" rel="stylesheet">
+        <style>
+            *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+            :root {
+                --primary:     #3f5e9e;
+                --primary-dark:#1c355d;
+                --primary-100: #c0dbf1;
+                --primary-50:  #f2f5fc;
+                --secondary:   #f2ab55;
+                --text:        #1c355d;
+                --border:      #c0dbf1;
+                --radius:      6px;
+            }
+
+            body {
+                font-family: 'Roboto Condensed', sans-serif;
+                background: var(--primary-50);
+                color: var(--text);
+                min-height: 100vh;
+                display: flex;
+                flex-direction: column;
+            }
+
+            /* ── Header ── */
+            header {
+                background: var(--primary-dark);
+                color: #fff;
+                padding: 0 2rem;
+                height: 56px;
+                display: flex;
+                align-items: center;
+                gap: 1rem;
+            }
+            header .logo {
+                font-size: 1.4rem;
+                font-weight: 700;
+                letter-spacing: .04em;
+            }
+            header .logo span { color: var(--secondary); }
+            header .subtitle {
+                font-size: .85rem;
+                opacity: .7;
+                border-left: 1px solid rgba(255,255,255,.3);
+                padding-left: 1rem;
+            }
+
+            /* ── Main content ── */
+            main {
+                flex: 1;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 2rem;
+            }
+
+            /* ── Login card ── */
+            #login-form {
+                background: #fff;
+                border: 1px solid var(--border);
+                border-radius: var(--radius);
+                padding: 2.5rem 2rem;
+                width: 100%;
+                max-width: 400px;
+                box-shadow: 0 4px 24px rgba(28,53,93,.08);
+            }
+            #login-form h2 {
+                font-size: 1.25rem;
+                font-weight: 700;
+                margin-bottom: 1.5rem;
+                color: var(--primary-dark);
+            }
+            .field {
+                margin-bottom: 1rem;
+            }
+            .field label {
+                display: block;
+                font-size: .8rem;
+                font-weight: 600;
+                text-transform: uppercase;
+                letter-spacing: .06em;
+                color: var(--primary);
+                margin-bottom: .35rem;
+            }
+            .field input {
+                width: 100%;
+                padding: .55rem .75rem;
+                border: 1px solid var(--border);
+                border-radius: var(--radius);
+                font-family: inherit;
+                font-size: .95rem;
+                color: var(--text);
+                background: var(--primary-50);
+                transition: border-color .15s;
+            }
+            .field input:focus {
+                outline: none;
+                border-color: var(--primary);
+                background: #fff;
+            }
+
+            /* ── Buttons ── */
+            button {
+                font-family: inherit;
+                font-size: .9rem;
+                font-weight: 600;
+                border: none;
+                border-radius: var(--radius);
+                cursor: pointer;
+                transition: background .15s, transform .1s;
+            }
+            button:active { transform: scale(.97); }
+
+            .btn-primary {
+                background: var(--primary);
+                color: #fff;
+                padding: .6rem 1.5rem;
+                width: 100%;
+                margin-top: .5rem;
+            }
+            .btn-primary:hover { background: var(--primary-dark); }
+
+            .btn-secondary {
+                background: var(--secondary);
+                color: #fff;
+                padding: .35rem .85rem;
+            }
+            .btn-secondary:hover { filter: brightness(.92); }
+
+            .btn-danger {
+                background: #e05252;
+                color: #fff;
+                padding: .35rem .85rem;
+            }
+            .btn-danger:hover { background: #c43c3c; }
+
+            /* ── Update table ── */
+            #update-table {
+                width: 100%;
+                max-width: 960px;
+                background: #fff;
+                border: 1px solid var(--border);
+                border-radius: var(--radius);
+                box-shadow: 0 4px 24px rgba(28,53,93,.08);
+                border-collapse: separate;
+                border-spacing: 0;
+                overflow: hidden;
+            }
+            #update-table thead tr {
+                background: var(--primary);
+                color: #fff;
+            }
+            #update-table th {
+                padding: .75rem 1rem;
+                text-align: left;
+                font-size: .8rem;
+                font-weight: 600;
+                text-transform: uppercase;
+                letter-spacing: .06em;
+            }
+            #update-table tbody tr:nth-child(even) { background: var(--primary-50); }
+            #update-table tbody tr:hover { background: var(--primary-100); }
+            #update-table td {
+                padding: .6rem 1rem;
+                border-top: 1px solid var(--border);
+                font-size: .95rem;
+            }
+            #update-table td input {
+                width: 100%;
+                padding: .3rem .5rem;
+                border: 1px solid var(--border);
+                border-radius: 4px;
+                font-family: inherit;
+                font-size: .9rem;
+                background: var(--primary-50);
+            }
+            #update-table td input[readonly] {
+                background: #f0f0f0;
+                color: #666;
+            }
+            #update-table td input:focus {
+                outline: none;
+                border-color: var(--primary);
+            }
+            #update-table tfoot tr { background: var(--primary-50); }
+            #update-table tfoot td { border-top: 2px solid var(--primary-100); }
+            .action-btns { display: flex; gap: .4rem; }
+        </style>
     </head>
     <body>
-        <form id="login-form">
-            <label for="server">API Server:</label><br>
-            <input type="text" id="server" name="server"><br>
-            <label for="uname">Username:</label><br>
-            <input type="text" id="uname" name="uname"><br>
-            <label for="pwd">Password:</label><br>
-            <input type="password" id="pwd" name="pwd"><br><br>
-            <button type="button" onclick="Actions.login()">Login</button>
-        </form>
-        <br>
-        <table id="update-table" hidden>
-            <thead>
-                <tr>
-                  <th>Device ID</th>
-                  <th>Newest Version</th>
-                  <th>Newest Version Link</th>
-                </tr>
-              </thead>
-              <tbody>
+        <header>
+            <div class="logo">Cross<span>Lab</span></div>
+            <div class="subtitle">Device Update Manager</div>
+        </header>
+        <main>
+            <form id="login-form">
+                <h2>Sign in</h2>
+                <div class="field">
+                    <label for="server">API Server</label>
+                    <input type="text" id="server" name="server" placeholder="http://localhost:8080">
+                </div>
+                <div class="field">
+                    <label for="uname">Username</label>
+                    <input type="text" id="uname" name="uname" placeholder="admin">
+                </div>
+                <div class="field">
+                    <label for="pwd">Password</label>
+                    <input type="password" id="pwd" name="pwd" placeholder="••••••••">
+                </div>
+                <button type="button" class="btn-primary" onclick="Actions.login()">Login</button>
+            </form>
 
-              </tbody>
-              <tfoot>
-                <tr>
-                  <td><input id="new-id"/></td>
-                  <td><input id="new-version"/></td>
-                  <td><input id="new-link"/></td>
-                  <td><button onclick="Actions.addEntry()">add</button></td>
-                </tr>
-              </tfoot>
-        </table>
+            <table id="update-table" hidden>
+                <thead>
+                    <tr>
+                        <th>Device ID</th>
+                        <th>Newest Version</th>
+                        <th>Newest Version Link</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+                <tfoot>
+                    <tr>
+                        <td><input id="new-id" placeholder="Device ID"/></td>
+                        <td><input id="new-version" placeholder="Version"/></td>
+                        <td><input id="new-link" placeholder="Download URL"/></td>
+                        <td><button class="btn-secondary" onclick="Actions.addEntry()">Add</button></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </main>
+
         <template id="rowTemplate">
             <tr>
                 <td><input readonly/></td>
-                <td><input /></td>
-                <td><input /></td>
-              <td><button>change</button><button>delete</button></td>
+                <td><input/></td>
+                <td><input/></td>
+                <td class="action-btns">
+                    <button class="btn-secondary">Save</button>
+                    <button class="btn-danger">Delete</button>
+                </td>
             </tr>
         </template>
     </body>

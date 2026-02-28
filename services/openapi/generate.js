@@ -6,6 +6,7 @@ const api_documents = [
   '../experiment/dist/openapi.json',
   '../federation/dist/openapi.json',
   '../lti/dist/openapi.json',
+  '../update/dist/openapi.json',
 ];
 
 // Make sure the ./gen directory exists
